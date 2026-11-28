@@ -1,29 +1,84 @@
 <!DOCTYPE html>
 <html lang="hi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Awaaz Doctor</title>
-<style>body{font-family:Arial;text-align:center;padding:20px;background:#FFF7ED}button{font-size:20px;padding:15px 20px;border-radius:12px;background:#16A34A;color:white;border:none;margin:10px}.box{background:white;padding:15px;border-radius:12px;margin:10px;font-size:20px}</style>
+<style>
+body{font-family:Arial;background:#FFF7ED;text-align:center;padding:20px}
+h1{font-size:32px}
+button{background:#16a34a;color:white;border:none;padding:15px 25px;font-size:20px;border-radius:12px;cursor:pointer}
+.card{background:white;padding:18px;border-radius:14px;margin:15px auto;max-width:450px;font-size:20px;box-shadow:0 2px 10px #0001}
+.small{font-size:15px;color:#666}
+.doctor{font-weight:bold;color:#16a34a;font-size:22px}
+</style>
 </head>
 <body>
 <h1>🎙️ Awaaz Doctor</h1>
 <p>Bolkar Doctor Book Karo</p>
-<button onclick="start()">🎤 Bolna Shuru Karo</button>
-<div class="box" id="output">Button dabao aur bolo...</div>
-<div class="box" id="booking">Abhi koi booking nahi</div>
+<button onclick="start()">🎙️ Bolna Shuru Karo</button>
+<p class="small" id="status">Button dabao aur bolo - jaise "Mujhe bukhar hai"</p>
+<div class="card" id="heard">Aapne kya bola, yaha dikhega...</div>
+<div class="card" id="answer">Jawab yaha aayega...</div>
+<div class="card" id="booking">Abhi koi booking nahi</div>
+
 <script>
-let step=0;
-function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';speechSynthesis.speak(u);document.getElementById('output').innerText=t;}
+let bookings = [];
 function start(){
-let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
-r.lang='hi-IN';r.start();
-r.onresult=(e)=>{
-let text=e.results[0][0].transcript.toLowerCase();
-document.getElementById('output').innerText="Aapne bola: "+text;
-if(text.includes('pet')){speak('Pet wale Dr Patel kal 10:15 par khali hai. Book kar du? Haan bolo.');step=1;}
-else if(text.includes('haddi')){speak('Haddi wale Dr Shah kal 11:30 par khali hai. Book kar du? Haan bolo.');step=1;}
-else if(text.includes('haan')&&step==1){document.getElementById('booking').innerText="✅ BOOKED! Dr Patel, Kal 10:15, Shree Clinic, Surat";speak('Ho gaya! Booking pakki hai.');step=2;}
-else{speak('Samajh nahi aaya, pet wale ya haddi wale?');}
-};}
-speak('Namaste! Main Awaaz Doctor hu.');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert("Chrome browser me kholo"); return; }
+  let rec = new SR();
+  rec.lang = 'hi-IN';
+  document.getElementById('status').innerText = "Sun raha hu... bolo...";
+  rec.start();
+  rec.onresult = (e)=>{
+    let text = e.results[0][0].transcript.toLowerCase();
+    document.getElementById('heard').innerHTML = "🗣️ <b>Maine suna:</b> " + text;
+    document.getElementById('status').innerText = "Mil gaya! Neeche dekho";
+    answer(text);
+  };
+  rec.onerror = ()=>{ document.getElementById('status').innerText = "Dobara try karo, awaz saaf nahi aayi"; }
+}
+
+function answer(t){
+  let doctor="", msg="", price="";
+  if(t.includes("bukhar")||t.includes("fever")||t.includes("sardi")||t.includes("khansi")||t.includes("cough")||t.includes("gala")||t.includes("cold")){
+    doctor="General Physician (Dr. Sharma)"; msg="Bukhar / Sardi / Khansi ke liye ye sahi doctor hai. 2 din se jyada bukhar hai to test karwana."; price="Fees: ₹299 | Kal 10 AM available";
+  } else if(t.includes("pet")||t.includes("stomach")||t.includes("gas")||t.includes("ulti")||t.includes("dast")||t.includes("loose")){
+    doctor="Pet Wale Doctor - Gastroenterologist (Dr. Patel)"; msg="Pet dard / Gas / Ulti ke liye ye doctor hai. Halka khana khao, paani jyada piyo."; price="Fees: ₹499 | Aaj 4 PM available";
+  } else if(t.includes("sir")||t.includes("sar")||t.includes("head")||t.includes("migraine")||t.includes("chakkar")){
+    doctor="Neurologist - Sir Dard Wale (Dr. Verma)"; msg="Sir dard / Chakkar ke liye ye doctor hai. Phone kam chalao, aaram karo."; price="Fees: ₹599 | Kal 11 AM available";
+  } else if(t.includes("haddi")||t.includes("ghutna")||t.includes("kamar")||t.includes("joint")||t.includes("pair")||t.includes("haath")){
+    doctor="Haddi Wale Doctor - Orthopedic (Dr. Singh)"; msg="Haddi / Ghutna / Kamar dard ke liye ye doctor hai. Bhari cheez mat uthao."; price="Fees: ₹499 | Aaj 6 PM available";
+  } else if(t.includes("daant")||t.includes("tooth")||t.includes("dant")){
+    doctor="Dentist - Daant Wale (Dr. Mehta)"; msg="Daant dard ke liye Dentist sahi rahega. Thande-garam se bacho."; price="Fees: ₹399 | Kal 12 PM available";
+  } else if(t.includes("aankh")||t.includes("eye")||t.includes("ankh")){
+    doctor="Eye Doctor - Aankh Wale (Dr. Joshi)"; msg="Aankh me dard / jalan ke liye Eye Doctor hai."; price="Fees: ₹399 | Aaj 5 PM available";
+  } else if(t.includes("twacha")||t.includes("skin")||t.includes("khujli")||t.includes("daag")||t.includes("dane")){
+    doctor="Skin Doctor - Dermatologist (Dr. Rao)"; msg="Skin / Khujli ke liye ye doctor hai."; price="Fees: ₹499 | Kal 2 PM available";
+  } else if(t.includes("dil")||t.includes("heart")||t.includes("chest")||t.includes("saans")){
+    doctor="Heart Doctor - Cardiologist (Dr. Nair)"; msg="Dil / Saans ki problem me turant doctor ko dikhao, ye emergency ho sakti hai."; price="Fees: ₹799 | Aaj hi available";
+  } else if(t.includes("bacha")||t.includes("baccha")||t.includes("beta")||t.includes("beti")){
+    doctor="Baccho Wale Doctor - Pediatrician (Dr. Gupta)"; msg="Bacche ke liye ye doctor sahi hai."; price="Fees: ₹399 | Kal 9 AM available";
+  } else if(t.includes("hello")||t.includes("hi")||t.includes("namaste")||t.includes("kaise")){
+    doctor="Namaste! 🙏"; msg="Batao kya takleef hai? Jaise bolo - 'Mujhe pet dard hai'"; price="Ek takleef bolo, main doctor bata dunga";
+  } else {
+    doctor="Samajh nahi aaya"; msg="Dobara bolo, jaise - 'Mujhe bukhar hai' ya 'Mera pet dard ho raha hai'"; price="Try karo: Bukhar, Pet Dard, Sir Dard, Haddi Dard";
+  }
+  document.getElementById('answer').innerHTML = "<div class='doctor'>"+doctor+"</div><br>"+msg+"<br><br><b>"+price+"</b>";
+  if(doctor!=="Samajh nahi aaya" && !doctor.includes("Namaste")){
+    let b = "✅ Booking Done: "+doctor+" - "+price;
+    bookings.push(b);
+    document.getElementById('booking').innerHTML = bookings.join("<br><br>");
+    speak("Maine " + doctor + " book kar diya hai. " + price);
+  } else {
+    speak(msg);
+  }
+}
+function speak(txt){
+  let u = new SpeechSynthesisUtterance(txt);
+  u.lang='hi-IN'; speechSynthesis.speak(u);
+}
 </script>
-</body></html>
+</body>
+</html>
