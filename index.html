@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awaaz Doctor</title>
+<style>body{font-family:Arial;text-align:center;padding:20px;background:#FFF7ED}button{font-size:20px;padding:15px 20px;border-radius:12px;background:#16A34A;color:white;border:none;margin:10px}.box{background:white;padding:15px;border-radius:12px;margin:10px;font-size:20px}</style>
+</head>
+<body>
+<h1>🎙️ Awaaz Doctor</h1>
+<p>Bolkar Doctor Book Karo</p>
+<button onclick="start()">🎤 Bolna Shuru Karo</button>
+<div class="box" id="output">Button dabao aur bolo...</div>
+<div class="box" id="booking">Abhi koi booking nahi</div>
+<script>
+let step=0;
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';speechSynthesis.speak(u);document.getElementById('output').innerText=t;}
+function start(){
+let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+r.lang='hi-IN';r.start();
+r.onresult=(e)=>{
+let text=e.results[0][0].transcript.toLowerCase();
+document.getElementById('output').innerText="Aapne bola: "+text;
+if(text.includes('pet')){speak('Pet wale Dr Patel kal 10:15 par khali hai. Book kar du? Haan bolo.');step=1;}
+else if(text.includes('haddi')){speak('Haddi wale Dr Shah kal 11:30 par khali hai. Book kar du? Haan bolo.');step=1;}
+else if(text.includes('haan')&&step==1){document.getElementById('booking').innerText="✅ BOOKED! Dr Patel, Kal 10:15, Shree Clinic, Surat";speak('Ho gaya! Booking pakki hai.');step=2;}
+else{speak('Samajh nahi aaya, pet wale ya haddi wale?');}
+};}
+speak('Namaste! Main Awaaz Doctor hu.');
+</script>
+</body></html>
