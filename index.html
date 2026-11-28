@@ -26,7 +26,7 @@ button{background:#16a34a;color:white;border:none;padding:15px 25px;font-size:20
 let bookings = [];
 function start(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ alert("Chrome browser me kholo"); return; }
+  if(!SR){ alert("Chrome me kholo"); return; }
   let rec = new SR();
   rec.lang = 'hi-IN';
   document.getElementById('status').innerText = "Sun raha hu... bolo...";
@@ -37,43 +37,46 @@ function start(){
     document.getElementById('status').innerText = "Mil gaya! Neeche dekho";
     answer(text);
   };
-  rec.onerror = ()=>{ document.getElementById('status').innerText = "Dobara try karo, awaz saaf nahi aayi"; }
+  rec.onerror = ()=>{ document.getElementById('status').innerText = "Dobara try karo"; }
 }
-
+function has(t, arr){ return arr.some(w=>t.includes(w)); }
 function answer(t){
   let doctor="", msg="", price="";
-  if(t.includes("bukhar")||t.includes("fever")||t.includes("sardi")||t.includes("khansi")||t.includes("cough")||t.includes("gala")||t.includes("cold")){
-    doctor="General Physician (Dr. Sharma)"; msg="Bukhar / Sardi / Khansi ke liye ye sahi doctor hai. 2 din se jyada bukhar hai to test karwana."; price="Fees: ₹299 | Kal 10 AM available";
-  } else if(t.includes("pet")||t.includes("stomach")||t.includes("gas")||t.includes("ulti")||t.includes("dast")||t.includes("loose")){
+  if(has(t,["bukhar","बुखार","fever","sardi","सर्दी","khansi","खांसी","खाँसी","gala","गला","cold","cough","जुकाम"])){
+    doctor="General Physician (Dr. Sharma)"; msg="Bukhar / Sardi / Khansi ke liye ye sahi doctor hai."; price="Fees: ₹299 | Kal 10 AM available";
+  } else if(has(t,["pet","पेट","stomach","gas","गैस","ulti","उल्टी","dast","दस्त","loose","दर्द हो रहा"])){
+    // pet dard ko pehle check karo, isliye pet wala upar hai
     doctor="Pet Wale Doctor - Gastroenterologist (Dr. Patel)"; msg="Pet dard / Gas / Ulti ke liye ye doctor hai. Halka khana khao, paani jyada piyo."; price="Fees: ₹499 | Aaj 4 PM available";
-  } else if(t.includes("sir")||t.includes("sar")||t.includes("head")||t.includes("migraine")||t.includes("chakkar")){
-    doctor="Neurologist - Sir Dard Wale (Dr. Verma)"; msg="Sir dard / Chakkar ke liye ye doctor hai. Phone kam chalao, aaram karo."; price="Fees: ₹599 | Kal 11 AM available";
-  } else if(t.includes("haddi")||t.includes("ghutna")||t.includes("kamar")||t.includes("joint")||t.includes("pair")||t.includes("haath")){
-    doctor="Haddi Wale Doctor - Orthopedic (Dr. Singh)"; msg="Haddi / Ghutna / Kamar dard ke liye ye doctor hai. Bhari cheez mat uthao."; price="Fees: ₹499 | Aaj 6 PM available";
-  } else if(t.includes("daant")||t.includes("tooth")||t.includes("dant")){
-    doctor="Dentist - Daant Wale (Dr. Mehta)"; msg="Daant dard ke liye Dentist sahi rahega. Thande-garam se bacho."; price="Fees: ₹399 | Kal 12 PM available";
-  } else if(t.includes("aankh")||t.includes("eye")||t.includes("ankh")){
+  } else if(has(t,["sir","सर","सिर","head","migraine","माइग्रेन","chakkar","चक्कर"])){
+    doctor="Neurologist - Sir Dard Wale (Dr. Verma)"; msg="Sir dard / Chakkar ke liye ye doctor hai."; price="Fees: ₹599 | Kal 11 AM available";
+  } else if(has(t,["haddi","हड्डी","ghutna","घुटना","kamar","कमर","joint","pair","पैर","haath","हाथ","guthna"])){
+    doctor="Haddi Wale Doctor - Orthopedic (Dr. Singh)"; msg="Haddi / Ghutna / Kamar dard ke liye ye doctor hai."; price="Fees: ₹499 | Aaj 6 PM available";
+  } else if(has(t,["daant","दांत","दाँत","tooth","dant"])){
+    doctor="Dentist - Daant Wale (Dr. Mehta)"; msg="Daant dard ke liye Dentist sahi rahega."; price="Fees: ₹399 | Kal 12 PM available";
+  } else if(has(t,["aankh","आंख","आँख","eye","ankh"])){
     doctor="Eye Doctor - Aankh Wale (Dr. Joshi)"; msg="Aankh me dard / jalan ke liye Eye Doctor hai."; price="Fees: ₹399 | Aaj 5 PM available";
-  } else if(t.includes("twacha")||t.includes("skin")||t.includes("khujli")||t.includes("daag")||t.includes("dane")){
+  } else if(has(t,["twacha","त्वचा","skin","khujli","खुजली","daag","दाग","dane","दाने"])){
     doctor="Skin Doctor - Dermatologist (Dr. Rao)"; msg="Skin / Khujli ke liye ye doctor hai."; price="Fees: ₹499 | Kal 2 PM available";
-  } else if(t.includes("dil")||t.includes("heart")||t.includes("chest")||t.includes("saans")){
-    doctor="Heart Doctor - Cardiologist (Dr. Nair)"; msg="Dil / Saans ki problem me turant doctor ko dikhao, ye emergency ho sakti hai."; price="Fees: ₹799 | Aaj hi available";
-  } else if(t.includes("bacha")||t.includes("baccha")||t.includes("beta")||t.includes("beti")){
+  } else if(has(t,["dil","दिल","heart","chest","छाती","saans","सांस"])){
+    doctor="Heart Doctor - Cardiologist (Dr. Nair)"; msg="Dil / Saans ki problem me turant doctor ko dikhao."; price="Fees: ₹799 | Aaj hi available";
+  } else if(has(t,["bacha","बच्चा","baccha","beta","बेटा","beti","बेटी"])){
     doctor="Baccho Wale Doctor - Pediatrician (Dr. Gupta)"; msg="Bacche ke liye ye doctor sahi hai."; price="Fees: ₹399 | Kal 9 AM available";
-  } else if(t.includes("hello")||t.includes("hi")||t.includes("namaste")||t.includes("kaise")){
+  } else if(has(t,["hello","hi","namaste","नमस्ते","kaise"])){
     doctor="Namaste! 🙏"; msg="Batao kya takleef hai? Jaise bolo - 'Mujhe pet dard hai'"; price="Ek takleef bolo, main doctor bata dunga";
   } else {
     doctor="Samajh nahi aaya"; msg="Dobara bolo, jaise - 'Mujhe bukhar hai' ya 'Mera pet dard ho raha hai'"; price="Try karo: Bukhar, Pet Dard, Sir Dard, Haddi Dard";
+  }
+  // Agar "dard" hai aur pehle wala match nahi hua, to general bata do
+  if(doctor==="Samajh nahi aaya" && t.includes("दर्द")){
+    doctor="General Physician (Dr. Sharma)"; msg="Dard ke liye pehle General Doctor ko dikhao, wo sahi doctor ke paas bhej dega."; price="Fees: ₹299 | Aaj available";
   }
   document.getElementById('answer').innerHTML = "<div class='doctor'>"+doctor+"</div><br>"+msg+"<br><br><b>"+price+"</b>";
   if(doctor!=="Samajh nahi aaya" && !doctor.includes("Namaste")){
     let b = "✅ Booking Done: "+doctor+" - "+price;
     bookings.push(b);
     document.getElementById('booking').innerHTML = bookings.join("<br><br>");
-    speak("Maine " + doctor + " book kar diya hai. " + price);
-  } else {
-    speak(msg);
-  }
+    speak("Maine " + doctor + " book kar diya hai.");
+  } else { speak(msg); }
 }
 function speak(txt){
   let u = new SpeechSynthesisUtterance(txt);
