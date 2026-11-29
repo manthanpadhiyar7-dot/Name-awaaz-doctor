@@ -11,6 +11,8 @@ button{background:#16a34a;color:white;border:none;padding:15px 25px;font-size:20
 .card{background:white;padding:18px;border-radius:14px;margin:15px auto;max-width:450px;font-size:20px;box-shadow:0 2px 10px #0001}
 .small{font-size:15px;color:#666}
 .doctor{font-weight:bold;color:#16a34a;font-size:22px}
+.btn-book{background:#16a34a;color:white;padding:12px 20px;font-size:19px;border-radius:10px;margin:5px}
+.btn-close{background:#dc2626;color:white;padding:12px 20px;font-size:19px;border-radius:10px;margin:5px}
 </style>
 </head>
 <body>
@@ -24,6 +26,9 @@ button{background:#16a34a;color:white;border:none;padding:15px 25px;font-size:20
 
 <script>
 let bookings = [];
+let pendingDoctor = "";
+let pendingPrice = "";
+
 function start(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ alert("Chrome me kholo"); return; }
@@ -45,7 +50,6 @@ function answer(t){
   if(has(t,["bukhar","बुखार","fever","sardi","सर्दी","khansi","खांसी","खाँसी","gala","गला","cold","cough","जुकाम"])){
     doctor="General Physician (Dr. Sharma)"; msg="Bukhar / Sardi / Khansi ke liye ye sahi doctor hai."; price="Fees: ₹299 | Kal 10 AM available";
   } else if(has(t,["pet","पेट","stomach","gas","गैस","ulti","उल्टी","dast","दस्त","loose","दर्द हो रहा"])){
-    // pet dard ko pehle check karo, isliye pet wala upar hai
     doctor="Pet Wale Doctor - Gastroenterologist (Dr. Patel)"; msg="Pet dard / Gas / Ulti ke liye ye doctor hai. Halka khana khao, paani jyada piyo."; price="Fees: ₹499 | Aaj 4 PM available";
   } else if(has(t,["sir","सर","सिर","head","migraine","माइग्रेन","chakkar","चक्कर"])){
     doctor="Neurologist - Sir Dard Wale (Dr. Verma)"; msg="Sir dard / Chakkar ke liye ye doctor hai."; price="Fees: ₹599 | Kal 11 AM available";
@@ -66,18 +70,44 @@ function answer(t){
   } else {
     doctor="Samajh nahi aaya"; msg="Dobara bolo, jaise - 'Mujhe bukhar hai' ya 'Mera pet dard ho raha hai'"; price="Try karo: Bukhar, Pet Dard, Sir Dard, Haddi Dard";
   }
-  // Agar "dard" hai aur pehle wala match nahi hua, to general bata do
   if(doctor==="Samajh nahi aaya" && t.includes("दर्द")){
     doctor="General Physician (Dr. Sharma)"; msg="Dard ke liye pehle General Doctor ko dikhao, wo sahi doctor ke paas bhej dega."; price="Fees: ₹299 | Aaj available";
   }
+
   document.getElementById('answer').innerHTML = "<div class='doctor'>"+doctor+"</div><br>"+msg+"<br><br><b>"+price+"</b>";
+
+  // AB DIRECT BOOK NAHI HOGA - SIRF SUGGEST HOGA
   if(doctor!=="Samajh nahi aaya" && !doctor.includes("Namaste")){
-    let b = "✅ Booking Done: "+doctor+" - "+price;
-    bookings.push(b);
-    document.getElementById('booking').innerHTML = bookings.join("<br><br>");
-    speak("Maine " + doctor + " book kar diya hai.");
-  } else { speak(msg); }
+    pendingDoctor = doctor;
+    pendingPrice = price;
+    document.getElementById('booking').innerHTML = 
+      "<b>Aapki bimari ke liye suggest kiya gaya doctor:</b><br><br>" + doctor + "<br>" + price + "<br><br>" +
+      "Kya aap is doctor ko book karna chahte hai?<br><br>" +
+      "<button class='btn-book' onclick='confirmBook()'>1. Book Kijiye ✅</button>" +
+      "<button class='btn-close' onclick='closeBooking()'>2. Close ❌</button>";
+    speak("Aapki bimari ke liye " + doctor + " sahi rahenge. Kya aap book karna chahte hai? Book kijiye ya close kijiye.");
+  } else { 
+    speak(msg); 
+    document.getElementById('booking').innerHTML = "Abhi koi booking nahi";
+  }
 }
+
+// 1. BOOK WALA BUTTON
+function confirmBook(){
+  let b = "✅ Booking Done: "+pendingDoctor+" - "+pendingPrice;
+  bookings.push(b);
+  document.getElementById('booking').innerHTML = bookings.join("<br><br>");
+  speak("Ho gaya! Maine " + pendingDoctor + " book kar diya hai.");
+}
+
+// 2. CLOSE WALA BUTTON
+function closeBooking(){
+  pendingDoctor = "";
+  pendingPrice = "";
+  document.getElementById('booking').innerHTML = "Booking band kar di. Koi booking nahi hui.";
+  speak("Theek hai, booking band kar di.");
+}
+
 function speak(txt){
   let u = new SpeechSynthesisUtterance(txt);
   u.lang='hi-IN'; speechSynthesis.speak(u);
@@ -85,3 +115,4 @@ function speak(txt){
 </script>
 </body>
 </html>
+     
